@@ -1,0 +1,81 @@
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - redis
+    environment:
+      NODE_ENV: production
+      STORAGE_ALLOW_LOCAL: ${STORAGE_ALLOW_LOCAL:-false}
+      PORT: 5000
+
+      # MongoDB Atlas connection
+      MONGODB_URI: ${MONGODB_URI:?MONGODB_URI is required}
+
+      # Redis
+      REDIS_URL: redis://redis:6379
+
+      # Security
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to a random string of 32+ characters}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+
+      # Admin
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+
+      # Email SMTP
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_USER_2: ${SMTP_USER_2:-}
+      SMTP_PASS_2: ${SMTP_PASS_2:-}
+      SMTP_USER_3: ${SMTP_USER_3:-}
+      SMTP_PASS_3: ${SMTP_PASS_3:-}
+      SMTP_USER_4: ${SMTP_USER_4:-}
+      SMTP_PASS_4: ${SMTP_PASS_4:-}
+
+      # Twilio SMS Configuration
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
+      TWILIO_MESSAGING_SERVICE_SID: ${TWILIO_MESSAGING_SERVICE_SID:-}
+      TWILIO_STATUS_CALLBACK_URL: ${TWILIO_STATUS_CALLBACK_URL:-}
+
+      # SMS Budget and Notification Settings
+      SMS_EVENT_TYPES: ${SMS_EVENT_TYPES:-}
+      SMS_LIMIT: ${SMS_LIMIT:-90}
+      SMS_LIMIT_PERIOD: ${SMS_LIMIT_PERIOD:-total}
+      SMS_RESERVE_FOR_CRITICAL: ${SMS_RESERVE_FOR_CRITICAL:-10}
+
+      # Metrics
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+
+    volumes:
+      - uploads:/app/uploads
+
+    ports:
+      - "5000:5000"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        VITE_API_URL: ${PUBLIC_API_URL:-http://localhost:5000/api}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  redis-data:
+  uploads:

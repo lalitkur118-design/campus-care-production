@@ -1,0 +1,7 @@
+import mongoose from 'mongoose';
+import { invalidateToken } from '../lib/sessionCache.js';
+
+// Tokens revoked by logout. The TTL index removes each entry once the token would have expired anyway.
+const schema = new mongoose.Schema({ jti: { type: String, required: true, unique: true }, expiresAt: { type: Date, required: true, index: { expireAfterSeconds: 0 } } });
+schema.post('save', doc => invalidateToken(doc.jti)); // logout takes effect at once on this instance
+export default mongoose.model('RevokedToken', schema);

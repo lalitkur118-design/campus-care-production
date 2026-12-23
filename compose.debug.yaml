@@ -1,0 +1,6 @@
+services:
+  campuscareproduction5:
+    image: campuscareproduction5
+    build:
+      context: .
+      dockerfile: ./Dockerfile

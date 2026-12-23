@@ -1,0 +1,25 @@
+import { Router } from 'express';
+import { protect } from '../middleware/authMiddleware.js';
+import { requireAdmin } from '../middleware/adminMiddleware.js';
+import { body, validate, idParam } from '../lib/http.js';
+import { listRequests, registrationStats } from '../controllers/registrationController.js';
+import { cacheResponse } from '../lib/responseCache.js';
+import { adminStats, analytics, exportComplaints, reportSummary, reportCsv } from '../controllers/statsController.js';
+import { createDepartment, updateDepartment, listAuditLogs, listDeliveries, retryDeliveries, getEmailHealth } from '../controllers/adminController.js';
+
+const router = Router();
+router.use(protect, requireAdmin);
+router.get('/stats', cacheResponse(), adminStats);
+router.get('/analytics', cacheResponse(), analytics);
+router.get('/reports/complaints.csv', exportComplaints);
+router.get('/reports/summary', cacheResponse(), reportSummary);
+router.get('/reports/summary.csv', reportCsv);
+router.get('/registrations/stats', registrationStats);
+router.get('/registrations', listRequests);
+router.post('/departments', validate(body('name').isString().trim().isLength({ min: 2, max: 120 }), body('description').optional().isString().isLength({ max: 500 })), createDepartment);
+router.put('/departments/:id', validate(idParam(), body('name').optional().isString().trim().isLength({ min: 2, max: 120 }), body('description').optional().isString().isLength({ max: 500 }), body('isActive').optional().isBoolean()), updateDepartment);
+router.get('/audit-logs', listAuditLogs);
+router.get('/notification-deliveries', listDeliveries);
+router.get('/email-health', getEmailHealth);
+router.post('/notification-deliveries/retry', retryDeliveries);
+export default router;
