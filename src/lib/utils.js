@@ -62,7 +62,7 @@ export const PRIORITY_META = {
 };
 
 
-export const LOCATIONS = ['Block A', 'Block B', 'Block C', 'Block D', 'Hostel - Boys', 'Hostel - Girls', 'Library', 'Cafeteria', 'Lab Complex', 'Main Building', 'Sports Complex', 'Auditorium'];
+export const LOCATIONS = [' Boys-hostel BH-1', 'Boys-hostel BH-2', 'Boys-hostel BH-3', 'Boys-hostel BH-4', 'Boys-hostel BH-5', 'Girls-hostel GH-1','Girls-hostel GH-2','Faculty Quater', 'Library', 'Cafeteria', 'Lab Complex', 'Main Building', 'Sports Complex', 'Auditorium'];
 
 export const isOverdue = c => Boolean(c?.dueAt) && new Date(c.dueAt) < new Date() && !['RESOLVED', 'CLOSED', 'REJECTED'].includes(c.status);
 
